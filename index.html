@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady – Turning Unclear Ideas into Clear Project Plans</title>
+<meta name="claude:search" content="BriefReady is a frontend prototype of an AI-style tool where a freelancer pastes a client request and reviews a draft project brief. It sorts items into Confirmed, Unclear and Missing with quoted evidence, and offers a checklist and prioritized client questions. Clean dashboard with teal, amber and red-orange status colors. Similar to a requirements analyzer or project intake tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8f9;--surf:#fff;--tx:#14232b;--mut:#5a6b75;--bd:#dbe3e8;--pri:#0f766e;--priT:#fff;--ok:#0f766e;--okB:#e3f4f1;--wa:#b45309;--waB:#fef3dc;--mi:#c2410c;--miB:#fde9e0;--sh:0 1px 3px rgba(20,35,43,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171c;--surf:#16232a;--tx:#e8f0f3;--mut:#9bb0ba;--bd:#2a3c46;--pri:#2dd4bf;--priT:#06211e;--ok:#5eead4;--okB:#12332f;--wa:#fbbf24;--waB:#3a2b0d;--mi:#fb923c;--miB:#3b1f12;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171c;--surf:#16232a;--tx:#e8f0f3;--mut:#9bb0ba;--bd:#2a3c46;--pri:#2dd4bf;--priT:#06211e;--ok:#5eead4;--okB:#12332f;--wa:#fbbf24;--waB:#3a2b0d;--mi:#fb923c;--miB:#3b1f12;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:var(--surf);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;background:none;border:0;color:var(--tx)}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--pri);color:var(--priT);display:grid;place-items:center;font-style:normal;font-size:16px}
+.nav div{display:flex;gap:8px}
+.lnk{background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:8px;font-weight:500}
+.lnk:hover,.lnk.on{color:var(--tx);background:var(--bg)}
+.btn{background:var(--pri);color:var(--priT);border:0;border-radius:10px;padding:12px 22px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--surf);color:var(--tx);border:1px solid var(--bd)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.hero{padding:64px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+.hero p{color:var(--mut);max-width:620px;margin:0 auto 28px;font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:var(--pri);background:var(--okB);padding:4px 12px;border-radius:99px;margin-bottom:18px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:20px;box-shadow:var(--sh)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--priT);display:grid;place-items:center;font-weight:700;margin-bottom:12px}
+h2{font-size:26px;margin:48px 0 16px}
+.demo{margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:190px;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;resize:vertical}
+textarea:focus,[contenteditable]:focus,button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}
+.warn{background:var(--waB);color:var(--wa);border-radius:10px;padding:10px 14px;font-size:14px;margin:14px 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:20px 0;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 16px;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--pri);border-color:var(--pri)}
+.cols{grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
+.col h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.col.ok h3{color:var(--ok)}.col.wa h3{color:var(--wa)}.col.mi h3{color:var(--mi)}
+.item{border-radius:10px;padding:12px;margin-bottom:10px;font-size:15px}
+.ok .item{background:var(--okB)}.wa .item{background:var(--waB)}.mi .item{background:var(--miB)}
+.ev{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+.ev q{font-style:italic;color:var(--tx)}
+mark{background:var(--waB);color:var(--wa);padding:0 3px;border-radius:4px;font-weight:600}
+.ed{padding:6px;border-radius:8px;border:1px dashed transparent}
+.ed:hover{border-color:var(--bd)}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.b-ok{background:var(--okB);color:var(--ok)}.b-wa{background:var(--waB);color:var(--wa)}.b-mi{background:var(--miB);color:var(--mi)}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd)}
+.q:last-child{border:0}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.chk input{width:18px;height:18px;accent-color:var(--pri)}
+.brief h4{margin:18px 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.brief ul{margin:0;padding-left:20px}
+.sp{display:inline-block;width:18px;height:18px;border:3px solid var(--priT);border-top-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+footer{margin-top:64px;padding:24px 0;border-top:1px solid var(--bd);color:var(--mut);font-size:14px;text-align:center}
+.hide{display:none}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--bd)}
+.x{background:none;border:0;color:var(--mut);font-size:20px;line-height:1;padding:2px 6px;border-radius:6px}.x:hover{color:var(--mi);background:var(--bg)}
+.in{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:16px}
+.stat{padding:14px;text-align:center}.stat b{display:block;font-size:28px}.stat b.ok{color:var(--ok)}.stat b.wa{color:var(--wa)}.stat b.mi{color:var(--mi)}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.q .badge{font-family:inherit}
+@media(max-width:480px){.lnk{padding:8px 7px;font-size:14px}.logo{font-size:16px}.wrap{padding:0 14px}}
+.errbox{background:var(--miB);color:var(--mi);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.note{border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px;background:var(--waB);color:var(--wa)}
+.note.err{background:var(--miB);color:var(--mi)}.note.ok{background:var(--okB);color:var(--ok)}
+.vb{margin-left:8px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.hv{background:var(--waB);color:var(--wa);border-radius:4px;padding:0 3px;font-weight:600}
+.hc{border-bottom:2px solid var(--ok)}
+.reqtxt{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere}
+.chip{display:inline-block;margin:6px 6px 0 0}
+.evq{font-style:italic;color:var(--tx)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mut)}
+.dot.on{background:var(--ok)}.dot.off{background:var(--mi)}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<button class="logo" onclick="go('home')" aria-label="BriefReady home"><i>✓</i>BriefReady</button>
+<div><button class="lnk on" id="n-home" onclick="go('home')">Home</button><button class="lnk" id="n-app" onclick="go('analyze')">Analyse</button><button class="lnk" id="n-dash" onclick="go('analysis')">Dashboard</button><button class="lnk" id="th" onclick="theme()" aria-label="Toggle theme">◐</button></div>
+</div></header>
+
+<main class="wrap">
+<section id="v-home">
+<div class="hero">
+<span class="pill">AI-assisted draft · you review everything</span>
+<h1>Turning unclear ideas<br>into clear project plans.</h1>
+<p>Paste a client request. Get a draft brief that separates what is confirmed from what is unclear or missing, with a quote for every confirmed item.</p>
+<div class="row" style="justify-content:center"><button class="btn" onclick="go('app')">Analyse a request</button><button class="btn sec" onclick="demo()">Try the sample</button></div>
+</div>
+<div class="grid g3">
+<div class="card"><div class="num">1</div><h3>Paste</h3><p>Drop in a chat or email request. No account, no setup.</p></div>
+<div class="card"><div class="num">2</div><h3>Analyse</h3><p>Items are sorted into Confirmed, Unclear and Missing with reasons.</p></div>
+<div class="card"><div class="num">3</div><h3>Review</h3><p>Edit the brief, tick the checklist, copy prioritized client questions.</p></div>
+</div>
+<h2>Built on three promises</h2>
+<div class="grid g3">
+<div class="card"><h3>Evidence first</h3><p>Every confirmed item points back to a quote from the original request.</p></div>
+<div class="card"><h3>No silent assumptions</h3><p>Anything not stated is shown as Unclear or Missing, never as fact.</p></div>
+<div class="card"><h3>Human in control</h3><p>All outputs are editable drafts you review and approve.</p></div>
+</div>
+<h2>Versus a plain text editor</h2>
+<div class="card tbl"><table>
+<tr><th>Capability</th><th>Text editor</th><th>BriefReady</th></tr>
+<tr><td>Finds missing details</td><td>You must notice them</td><td>Flags standard details not addressed</td></tr>
+<tr><td>Separates fact from guess</td><td>No distinction</td><td>Confirmed / Unclear / Missing</td></tr>
+<tr><td>Shows source of each claim</td><td>Manual copy-paste</td><td>Quote attached to each item</td></tr>
+<tr><td>Generates client questions</td><td>Written from scratch</td><td>Prioritized list</td></tr>
+</table></div>
+</section>
+
+<section id="v-app" class="hide">
+<div id="ic"><h2 style="margin-top:36px">Analyse a request</h2>
+<div class="card">
+<label for="inp" class="mut">Paste client request</label>
+<textarea id="inp" maxlength="3000" placeholder="e.g. Build a modern website quickly." oninput="cnt()"></textarea>
+<div class="row" style="justify-content:space-between;margin-top:8px"><span class="mut" id="cc">0 / 3000</span>
+<span class="row"><span class="mut">Samples:</span><button class="btn sec sm" onclick="smp(0)">Two-liner</button><button class="btn sec sm" onclick="smp(1)">Email</button><button class="btn sec sm" onclick="smp(-1)">Clear</button></span></div>
+<div class="warn">Do not paste passwords, personal identifiers or confidential material.</div>
+<label class="row" style="margin-bottom:16px"><input type="checkbox" id="cons" onchange="cnt()" style="width:18px;height:18px;accent-color:var(--pri)"><span>I consent to AI processing of this text.</span></label>
+<div id="err" class="errbox hide" role="alert"></div>
+<button class="btn" id="btnGo" onclick="run()" disabled>Analyse request</button>
+<div id="srv" class="mut" style="margin-top:12px" role="status"></div>
+</div></div>
+<div id="empty" class="card hide" style="text-align:center;margin-top:36px"><h3>No analysis yet</h3><p class="mut" style="margin-bottom:16px">Paste a client request to see the dashboard.</p><button class="btn" onclick="go('analyze')">Analyse a request</button></div>
+<div id="res" class="hide"><h2 style="margin-top:36px">Analysis dashboard</h2><div id="sum"></div><div id="note" class="note hide" role="status"></div>
+<div class="tabs" role="tablist"><button class="tab" data-r="analysis" onclick="go('analysis')">Analysis</button><button class="tab" data-r="brief" onclick="go('brief')">Brief</button><button class="tab" data-r="checklist" onclick="go('checklist')">Checklist</button><button class="tab" data-r="questions" onclick="go('questions')">Questions</button></div>
+<div id="t-a"></div><div id="t-b" class="hide"></div><div id="t-c" class="hide"></div><div id="t-q" class="hide"></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">BriefReady · Team AXIOM · We Code Coders Hackathon · Drafts only: always verify with the client.</div></footer>
+
+<script src="config.js"></script>
+<script>
+var API=String(window.BRIEFREADY_API_URL==null?"":window.BRIEFREADY_API_URL).replace(/\/+$/,"");
+var LIM={min:10,max:3000},SRV_OK=null,BUSY=false;
+var SAMPLES=["Build a modern website quickly.","Hi! We run a small bakery and need a simple website for our shop. It should look clean and user-friendly, and we want an online order form. We need it ASAP, before the festival season. Our logo is ready."];
+var S={},$=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function theme(){var r=document.documentElement,d=matchMedia("(prefers-color-scheme:dark)").matches;var cur=r.dataset.theme||(d?"dark":"light");r.dataset.theme=cur=="dark"?"light":"dark"}
+function cnt(){var v=$("inp").value;$("cc").textContent=v.length+" / "+LIM.max;$("btnGo").disabled=BUSY||!(v.trim().length>=LIM.min&&$("cons").checked)}
+function smp(i){$("inp").value=i<0?"":SAMPLES[i];showErr("");cnt()}
+function demo(){go("app");smp(0)}
+
+/* ---------- API layer ---------- */
+function api(path,body,timeout){
+ var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},timeout||60000);
+ return fetch(API+path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,signal:ctl.signal})
+ .catch(function(e){clearTimeout(t);throw{code:e&&e.name=="AbortError"?"TIMEOUT":"NETWORK"}})
+ .then(function(r){clearTimeout(t);return r.json().catch(function(){return null}).then(function(j){
+  if(r.ok&&j&&j.success!==false)return j;
+  var er=(j&&j.error)||{};throw{code:er.code||"HTTP_"+r.status,message:er.message,details:er.details,retry:r.headers.get("Retry-After"),rid:er.request_id}})})}
+function errMsg(e){
+ var m={NETWORK:"Can’t reach the BriefReady server. Start it with start_briefready.bat, then open http://localhost:8000 (see README).",
+ TIMEOUT:"The server took too long to answer. Please try again.",
+ CONSENT_REQUIRED:"Please tick the consent box before analysing.",
+ AI_NOT_CONFIGURED:"The server has no AI key set. Add GEMINI_API_KEY to backend/.env, or start with AI_PROVIDER=mock for testing.",
+ AI_MODEL_NOT_FOUND:"The Gemini model name isn’t available to your key. Set GEMINI_MODEL in backend/.env (see README).",
+ AI_AUTH_FAILED:"The server’s AI key was rejected. Check GEMINI_API_KEY in backend/.env.",
+ AI_QUOTA_EXCEEDED:"The AI service is busy or over quota. Try again in a moment.",
+ AI_UNAVAILABLE:"The AI service couldn’t be reached. Please try again.",
+ AI_INVALID_OUTPUT:"The AI returned something unusable. Please try again.",
+ PAYLOAD_TOO_LARGE:"That request is too large.",INTERNAL_ERROR:"Something went wrong on the server. Please try again."};
+ if(e.code=="RATE_LIMITED")return"Too many requests. Please wait"+(e.retry?" about "+e.retry+" seconds":" a moment")+" and try again.";
+ if(e.code=="VALIDATION_ERROR")return(e.details&&e.details[0]&&e.details[0].message)||e.message||"The request was not valid.";
+ return(m[e.code]||e.message||"Unexpected error ("+e.code+").")+(e.rid?" (ref "+e.rid+")":"")}
+function showErr(m){var el=$("err");el.textContent=m;el.classList.toggle("hide",!m)}
+function health(){var el=$("srv");el.innerHTML='<span class="dot"></span>Checking server…';
+ api("/api/health",null,8000).then(function(h){if(h.app!="BriefReady")throw{code:"NETWORK"};SRV_OK=true;if(h.limits){LIM={min:h.limits.min_chars,max:h.limits.max_chars};$("inp").maxLength=LIM.max}cnt();
+  el.innerHTML='<span class="dot on"></span>Server connected · '+esc(h.provider||"no")+' provider'+(h.provider=="mock"?' (DEMO MODE: rule-based, not real AI. Add a Gemini key to enable AI)':' (Gemini)')+(h.ai_configured?'':' · <b>no AI key set on the server</b>')})
+ .catch(function(e){SRV_OK=false;el.innerHTML='<span class="dot off"></span>'+esc(errMsg(e))+' <button class="btn sec sm" onclick="health()">Retry</button>'})}
+
+/* ---------- state mapping ---------- */
+var K={conf:"st",unc:"st",mis:"st",cl:"t",qs:"t",bd:"st",bf:"st",bc:"st",bdt:"st",br:"st",bo:"st",bs:"st"},PR=["High","Medium","Low"];
+function fromApi(j,t){var d=j.data,b=d.brief,qn={},L=function(a){return a.map(function(x){return{st:x}})};
+ d.unclear.forEach(function(u){qn[u.question_id]=u.term});d.missing.forEach(function(m){qn[m.question_id]=m.label});
+ return{text:t,meta:j.meta,f:"All",ov:b.overview,ovs:b.overview_source,
+ conf:d.confirmed.map(function(c){return{id:c.id,st:c.statement,ev:c.evidence,vf:1,s:c.evidence_start,e:c.evidence_end}}),
+ unc:d.unclear.map(function(u){return{id:u.id,st:"“"+u.term+"”: "+u.why,ev:u.evidence,vf:1,s:u.evidence_start,e:u.evidence_end}}),
+ mis:d.missing.map(function(m){return{id:m.id,st:m.label,ev:m.reason}}),
+ rev:d.needs_review,vague:d.vague_terms,sug:d.suggested_features.map(function(x){return{id:x.id,title:x.title,reason:x.reason,added:0}}),
+ cl:d.checklist.map(function(c){return{t:c.title,ok:c.status=="confirmed",d:0}}),
+ qs:d.questions.map(function(q){return{t:q.text,p:q.priority.charAt(0).toUpperCase()+q.priority.slice(1),r:q.reason,asked:0,re:qn[q.id]||""}}),
+ bd:L(b.deliverables),bf:L(b.features),bc:L(b.constraints),bdt:L(b.dates),br:L(b.responsibilities),bo:L(b.open_items),bs:L(b.suggested_features)}}
+
+/* ---------- routing ---------- */
+var RT={home:1,analyze:1,analysis:1,brief:1,checklist:1,questions:1},TP={analysis:"a",brief:"b",checklist:"c",questions:"q"};
+function route(){var h=location.hash.slice(1);if(!RT[h])h="home";var d=TP[h],has=!!S.conf;
+ $("v-home").classList.toggle("hide",h!="home");$("v-app").classList.toggle("hide",h=="home");
+ $("ic").classList.toggle("hide",!!d);$("res").classList.toggle("hide",!d||!has);$("empty").classList.toggle("hide",!d||has);
+ if(d&&has){render();["a","b","c","q"].forEach(function(k){$("t-"+k).classList.toggle("hide",k!=d)});document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t.dataset.r==h)})}
+ if(h=="analyze"&&SRV_OK===false)health();
+ $("n-home").classList.toggle("on",h=="home");$("n-app").classList.toggle("on",h=="analyze");$("n-dash").classList.toggle("on",!!d);scrollTo(0,0)}
+function go(v){var h=v=="app"?"analyze":v;if(location.hash=="#"+h)route();else location.hash=h}
+onhashchange=route;
+
+/* ---------- analyze ---------- */
+function run(){var b=$("btnGo"),t=$("inp").value;showErr("");BUSY=true;
+ b.innerHTML='<span class="sp"></span>Analysing…';b.disabled=true;
+ api("/api/analyze",{text:t,consent:true},90000)
+ .then(function(j){S=fromApi(j,t);SRV_OK=true;BUSY=false;go("analysis")})
+ .catch(function(e){showErr(errMsg(e));if(e.code=="NETWORK")SRV_OK=false})
+ .then(function(){BUSY=false;b.textContent="Analyse request";cnt()})}
+
+/* ---------- evidence verification (POST /api/verify-evidence) ---------- */
+function vb(o){return o.vf===1?'<span class="vb b-ok">✓ Verified</span>':o.vf===0?'<span class="vb b-mi">✗ Not found in request</span>':o.vf=="chk"?'<span class="vb b-wa">Checking…</span>':''}
+function setVb(k,i){var el=$("vb-"+k+"-"+i);if(el&&S[k][i])el.innerHTML=vb(S[k][i])}
+function hlRefresh(){if($("hlt"))$("hlt").innerHTML=hlText()}
+function setNote(m,kind){S.nmsg=m?{m:m,k:kind||"warn"}:null;notes()}
+function verifyOne(k,i){var o=S[k][i],txt=S.text,q=(o.ev||"").trim();if(!o.id)return;
+ if(!q){o.vf=0;setVb(k,i);hlRefresh();return}
+ o.vf="chk";setVb(k,i);
+ api("/api/verify-evidence",{text:txt,quotes:[q]},20000).then(function(j){var r=j.results[0];o.vf=r.verified?1:0;if(r.verified){o.s=r.start;o.e=r.end;o.ev=r.matched_text}
+  setNote(r.verified?"":"That quote isn’t in the request word for word, so it can’t count as evidence.","warn")})
+ .catch(function(e){o.vf=undefined;setNote(errMsg(e),"err")}).then(function(){setVb(k,i);hlRefresh()})}
+function verifyAll(){var list=[];["conf","unc"].forEach(function(k){S[k].forEach(function(o,i){if(o.id&&(o.ev||"").trim())list.push([k,i,o.ev])})});
+ list=list.slice(0,50);if(!list.length)return;var btn=$("vAll");btn.disabled=true;btn.textContent="Verifying…";
+ list.forEach(function(x){S[x[0]][x[1]].vf="chk";setVb(x[0],x[1])});
+ api("/api/verify-evidence",{text:S.text,quotes:list.map(function(x){return x[2]})},30000).then(function(j){
+  j.results.forEach(function(r,n){var o=S[list[n][0]][list[n][1]];o.vf=r.verified?1:0;if(r.verified){o.s=r.start;o.e=r.end;o.ev=r.matched_text}});
+  var bad=j.results.filter(function(r){return!r.verified}).length;
+  setNote(bad?bad+" of "+list.length+" quotes were not found word for word in the request.":"All "+list.length+" quotes verified against the request.",bad?"warn":"ok")})
+ .catch(function(e){list.forEach(function(x){S[x[0]][x[1]].vf=undefined});setNote(errMsg(e),"err")})
+ .then(function(){render()})}
+
+/* ---------- rendering ---------- */
+function E(k,i){return'<div class="ed" style="flex:1" contenteditable="true" data-k="'+k+'" data-i="'+i+'">'+esc(S[k][i][K[k]])+'</div>'}
+function X(k,i){return'<button class="x" aria-label="Remove item" onclick="del(\''+k+'\','+i+')">×</button>'}
+function AR(k,ph){return'<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="in" id="add-'+k+'" aria-label="'+ph+'" placeholder="'+ph+'" onkeydown="if(event.key===\'Enter\')add(\''+k+'\')"><button class="btn sec sm" onclick="add(\''+k+'\')">Add</button></div>'}
+function pc(p){return p=="High"?"b-mi":p=="Medium"?"b-wa":"b-ok"}
+function add(k){var el=$("add-"+k),v=el.value.trim();if(!v)return;S[k].push(k=="cl"?{t:v,ok:0,d:0}:k=="qs"?{t:v,p:"Medium",r:"Added by you",asked:0,re:""}:{st:v,ev:"Added by you (not from the request)"});render();$("add-"+k).focus()}
+function del(k,i){S[k].splice(i,1);render()}
+function cyc(i){S.qs[i].p=PR[(PR.indexOf(S.qs[i].p)+1)%3];S.qs.sort(function(a,b){return PR.indexOf(a.p)-PR.indexOf(b.p)});render()}
+function evHtml(k,o,i){if(k=="mis"||!o.id)return esc(o.ev);
+ return'Evidence: <q class="ed evq" contenteditable="true" data-k="'+k+'" data-i="'+i+'" data-f="ev" title="Edit the quote to re-check it against the request">'+esc(o.ev)+'</q><span id="vb-'+k+'-'+i+'">'+vb(o)+'</span>'}
+function col(k,c,t){return'<div class="col '+c+'"><h3>'+t+' <span class="badge b-'+c+'">'+S[k].length+'</span></h3>'+(S[k].map(function(o,i){return'<div class="item"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">'+E(k,i)+X(k,i)+'</div><span class="ev">'+evHtml(k,o,i)+'</span></div>'}).join("")||'<p class="mut">Nothing here.</p>')+AR(k,"Add item")+'</div>'}
+function sec(t,k){return'<h4>'+t+'</h4>'+(S[k].length?'<ul>'+S[k].map(function(o,i){return'<li>'+E(k,i)+'</li>'}).join("")+'</ul>':'<p class="mut">None identified.</p>')}
+function hlText(){var t=S.text,f=new Array(t.length+1).fill(0);
+ S.vague.forEach(function(v){v.spans.forEach(function(s){for(var i=s.start;i<s.end;i++)f[i]|=2})});
+ S.conf.forEach(function(c){if(c.vf===1&&c.s!=null)for(var i=c.s;i<c.e;i++)f[i]|=1});
+ var out="",i=0;while(i<t.length){var j=i;while(j<t.length&&f[j]==f[i])j++;var seg=esc(t.slice(i,j));
+  out+=f[i]?'<span class="'+(f[i]&2?"hv":"")+(f[i]&1?" hc":"")+'">'+seg+'</span>':seg;i=j}return out}
+function reqCard(){var chips=S.vague.map(function(v){return'<span class="badge b-wa chip">'+esc(v.term)+(v.spans.length>1?' ×'+v.spans.length:'')+'</span>'}).join("");
+ return'<div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Your request</h3><span class="mut"><span class="hc">Confirmed evidence</span> · <span class="hv">Vague term</span></span></div><div class="reqtxt" id="hlt" style="margin-top:10px">'+hlText()+'</div>'+(chips?'<div style="margin-top:8px"><span class="mut">Vague terms found:</span> '+chips+'</div>':'<p class="mut" style="margin:8px 0 0">No vague terms found.</p>')+'</div>'}
+function revCard(){if(!S.rev.length)return'<div class="card" style="margin-top:20px"><h3>Needs review</h3><p class="mut">Nothing needs review: every quote was found word for word in your request.</p></div>';
+ return'<div class="card" style="margin-top:20px"><h3 style="margin:0">Needs review <span class="badge b-wa">'+S.rev.length+'</span></h3><p class="mut" style="margin:8px 0 12px">The AI suggested these, but their quotes were not found in your request, so they are not treated as confirmed.</p>'+S.rev.map(function(r,i){return'<div class="item" style="background:var(--waB)"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><span class="badge b-wa">'+esc(r.kind)+'</span> '+esc(r.statement)+'<span class="ev">Claimed quote: <q>'+esc(r.claimed_evidence)+'</q><br>'+esc(r.reason)+'</span></div><button class="x" aria-label="Dismiss" onclick="S.rev.splice('+i+',1);render()">×</button></div></div>'}).join("")+'</div>'}
+function sugCard(){
+ return'<div class="card" style="margin-top:20px"><h3 style="margin:0">Suggested features <span class="badge b-wa">Not confirmed</span></h3><p class="mut" style="margin:8px 0 12px">Ideas the client did not ask for. Raise them as questions; they are never counted as requirements.</p>'+(S.sug.length?S.sug.map(function(x,i){return'<div class="item" style="background:var(--waB)"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>'+esc(x.title)+'</b><span class="ev">'+esc(x.reason)+'</span></div><button class="btn sec sm" '+(x.added?'disabled>Added':'onclick="sugAdd('+i+')">Add to checklist')+'</button><button class="x" aria-label="Dismiss suggestion" onclick="S.sug.splice('+i+',1);render()">×</button></div></div>'}).join(""):'<p class="mut">No suggestions.</p>')+'</div>'}
+function sugAdd(i){var x=S.sug[i];S.cl.push({t:"Ask client about: "+x.title,ok:0,d:0});x.added=1;render()}
+function notes(){var el=$("note");if(!el)return;var a=[],m=S.meta||{};
+ if(m.provider=="mock")a.push("Demo mode: this result came from the rule-based test provider, not Gemini. Start the backend with AI_PROVIDER=gemini for real AI analysis.");
+ else if(m.generation=="fallback")a.push("The AI wording step was unavailable, so default question wording was used. The verified analysis is unaffected.");
+ var k=S.nmsg?S.nmsg.k:"warn";el.className="note"+(S.nmsg&&k!="warn"?" "+k:"")+(a.length||S.nmsg?"":" hide");
+ el.innerHTML=a.concat(S.nmsg?[S.nmsg.m]:[]).map(esc).join("<br>")}
+function briefTxt(){var l=function(k){return S[k].length?S[k].map(function(o){return"- "+o.st}).join("\n"):"- None"};return"DRAFT PROJECT BRIEF\n\nOverview\n"+S.ov+"\n\nDeliverables\n"+l("bd")+"\n\nFeatures\n"+l("bf")+"\n\nConstraints\n"+l("bc")+"\n\nDates\n"+l("bdt")+"\n\nResponsibilities\n"+l("br")+"\n\nOpen items\n"+l("bo")+(S.bs.length?"\n\nSuggested features (NOT confirmed by the client)\n"+l("bs"):"")+"\n\nChecklist\n"+S.cl.map(function(c){return"["+(c.d?"x":" ")+"] "+c.t}).join("\n")}
+function qTxt(){var q=S.qs.filter(function(x){return!x.asked});return"Hi! A few quick questions so I can scope this properly:\n"+q.map(function(x,i){return(i+1)+". "+x.t}).join("\n")}
+function cpt(fn,b){var t=fn(),o=b.textContent;try{navigator.clipboard.writeText(t)}catch(e){}var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)}
+function render(){var m=S.meta||{};
+ $("sum").innerHTML='<div class="row" style="justify-content:space-between"><span class="badge b-wa">Draft only. Review before sharing.</span><span class="row"><button class="btn sec sm" onclick="go(\'analyze\')">Edit request</button><button class="btn sec sm" onclick="resetAll()">New analysis</button></span></div><div class="mut" style="margin-top:8px">Analysed by '+esc(m.provider||"?")+' ('+esc(m.model||"")+') in '+(m.processing_ms||0)+' ms'+(m.request_id?' · ref '+esc(m.request_id):'')+'</div><div class="grid stats">'+[["Given",S.conf.length,"ok"],["Unclear",S.unc.length,"wa"],["Missing",S.mis.length,"mi"],["Suggested",S.sug.length,"wa"],["Needs review",S.rev.length,"wa"],["Questions",S.qs.length,"ok"]].map(function(s){return'<div class="card stat"><b class="'+s[2]+'">'+s[1]+'</b><span class="mut">'+s[0]+'</span></div>'}).join("")+'</div>';
+ notes();
+ $("t-a").innerHTML='<div class="row" style="justify-content:space-between;margin-top:20px"><span class="mut">Every quote is checked by the server against your original text.</span><button class="btn sec sm" id="vAll" onclick="verifyAll()">Re-verify quotes</button></div>'+reqCard()+'<div class="grid cols" style="margin-top:20px">'+col("conf","ok","Given requirements")+col("unc","wa","Unclear")+col("mis","mi","Missing requirements")+'</div>'+sugCard()+revCard()+'<div class="warn" style="margin-top:20px">Assumption check: missing details stay Missing until the client answers. Items you add yourself are marked as not from the request.</div>';
+ $("t-b").innerHTML='<div class="card brief"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Draft project brief</h3><button class="btn sec sm" onclick="cpt(briefTxt,this)">Copy brief</button></div><h4>Overview <span class="badge b-'+(S.ovs=="ai"?"ok":"wa")+'">'+(S.ovs=="ai"?"AI-written summary":"Taken from the request")+'</span></h4><div class="ed" contenteditable="true" data-k="ov">'+esc(S.ov)+'</div>'+sec("Deliverables","bd")+sec("Features","bf")+sec("Constraints","bc")+sec("Dates","bdt")+sec("Responsibilities","br")+sec("Open items","bo")+(S.bs.length?sec("Suggested features (not confirmed)","bs"):"")+'<div class="row" style="margin-top:20px"><button class="btn sm" onclick="go(\'checklist\')">View checklist</button><button class="btn sec sm" onclick="go(\'questions\')">Client questions</button></div></div>';
+ var dn=S.cl.filter(function(c){return c.d}).length,n=S.cl.length;
+ $("t-c").innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Deliverables checklist</h3><button class="btn sec sm" onclick="cpt(briefTxt,this)">Copy all</button></div><div class="mut" style="margin-top:8px">'+dn+' of '+n+' done</div><div class="bar"><i style="width:'+(n?dn/n*100:0)+'%"></i></div>'+S.cl.map(function(c,i){return'<div class="chk"><input type="checkbox" aria-label="Mark done" '+(c.d?"checked":"")+' onchange="S.cl['+i+'].d=this.checked;render()">'+E("cl",i)+'<span class="badge '+(c.ok?"b-ok":"b-mi")+'">'+(c.ok?"Confirmed":"To clarify")+'</span>'+X("cl",i)+'</div>'}).join("")+AR("cl","Add deliverable")+'</div>';
+ $("t-q").innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Client questions</h3><button class="btn sec sm" onclick="cpt(qTxt,this)">Copy as message</button></div><div class="row" style="margin:12px 0">'+["All","High","Medium","Low"].map(function(x){return'<button class="btn sm'+(S.f==x?'':' sec')+'" onclick="S.f=\''+x+'\';render()">'+x+'</button>'}).join("")+'</div>'+S.qs.map(function(q,i){return S.f=="All"||q.p==S.f?'<div class="q"><button class="badge '+pc(q.p)+'" style="border:0;min-width:72px" title="Click to change priority" onclick="cyc('+i+')">'+q.p+'</button><div style="flex:1">'+E("qs",i)+'<span class="ev">'+(q.re?'Re: '+esc(q.re)+' · ':'')+esc(q.r)+'</span></div><label class="mut" style="white-space:nowrap"><input type="checkbox" '+(q.asked?"checked":"")+' onchange="S.qs['+i+'].asked=this.checked"> Asked</label>'+X("qs",i)+'</div>':""}).join("")+AR("qs","Add a question")+'</div>'}
+function resetAll(){S={};$("inp").value="";$("cons").checked=false;showErr("");cnt();go("analyze")}
+document.addEventListener("focusout",function(e){var d=e.target.dataset||{},v=(e.target.innerText!=null?e.target.innerText:e.target.textContent||"").trim();
+ if(d.k=="ov"){S.ov=v;return}if(!d.k||!S[d.k]||!S[d.k][d.i])return;var o=S[d.k][d.i];
+ if(d.f=="ev"){if(v!==o.ev){o.ev=v;verifyOne(d.k,+d.i)}}else o[K[d.k]]=v});
+cnt();route();health();
+</script>
+</body>
+</html>
