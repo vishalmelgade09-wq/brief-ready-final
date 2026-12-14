@@ -80,7 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Serve the website itself from the same server: one URL, no CORS problems.
     mimetypes.add_type("text/javascript", ".js")  # some Windows setups map .js to text/plain
-    front = Path(settings.frontend_dir) if settings.frontend_dir else Path(__file__).resolve().parents[2] / "frontend"
+    front = Path(settings.frontend_dir) if settings.frontend_dir else Path(__file__).resolve().parents[1] / "frontend"
     if (front / "index.html").exists():
         app.mount("/", StaticFiles(directory=front, html=True), name="frontend")
     else:
