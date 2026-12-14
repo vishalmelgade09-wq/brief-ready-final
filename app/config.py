@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
     gemini_model_fallbacks: str = "gemini-2.5-flash,gemini-3.6-flash,gemini-3.5-flash"
-   frontend_dir: str = "/opt/render/project/src/frontend"
+    frontend_dir: str = "/opt/render/project/src/frontend"
     ai_timeout_seconds: float = 30.0
     min_input_chars: int = 10
     max_input_chars: int = 3000
