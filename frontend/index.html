@@ -88,6 +88,25 @@ td,th{text-align:left;padding:10px;border-bottom:1px solid var(--bd)}
 .evq{font-style:italic;color:var(--tx)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mut)}
 .dot.on{background:var(--ok)}.dot.off{background:var(--mi)}
+ @media print {
+  header, footer, button, .tabs, #v-home, #ic, #empty {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  #v-app, #res, #t-a, #t-b, #t-c, #t-q {
+    display: block !important;
+  }
+  .card, .item {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
 </style>
 </head>
 <body>
@@ -132,6 +151,7 @@ td,th{text-align:left;padding:10px;border-bottom:1px solid var(--bd)}
 <textarea id="inp" maxlength="3000" placeholder="e.g. Build a modern website quickly." oninput="cnt()"></textarea>
 <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mut" id="cc">0 / 3000</span>
 <span class="row"><span class="mut">Samples:</span><button class="btn sec sm" onclick="smp(0)">Two-liner</button><button class="btn sec sm" onclick="smp(1)">Email</button><button class="btn sec sm" onclick="smp(-1)">Clear</button></span></div>
+ <button class="btn sec sm" onclick="printReport()">Download PDF</button>
 <div class="warn">Do not paste passwords, personal identifiers or confidential material.</div>
 <label class="row" style="margin-bottom:16px"><input type="checkbox" id="cons" onchange="cnt()" style="width:18px;height:18px;accent-color:var(--pri)"><span>I consent to AI processing of this text.</span></label>
 <div id="err" class="errbox hide" role="alert"></div>
@@ -273,13 +293,16 @@ function briefTxt(){var l=function(k){return S[k].length?S[k].map(function(o){re
 function qTxt(){var q=S.qs.filter(function(x){return!x.asked});return"Hi! A few quick questions so I can scope this properly:\n"+q.map(function(x,i){return(i+1)+". "+x.t}).join("\n")}
 function cpt(fn,b){var t=fn(),o=b.textContent;try{navigator.clipboard.writeText(t)}catch(e){}var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)}
 function render(){var m=S.meta||{};
- $("sum").innerHTML='<div class="row" style="justify-content:space-between"><span class="badge b-wa">Draft only. Review before sharing.</span><span class="row"><button class="btn sec sm" onclick="go(\'analyze\')">Edit request</button><button class="btn sec sm" onclick="resetAll()">New analysis</button></span></div><div class="mut" style="margin-top:8px">Analysed by '+esc(m.provider||"?")+' ('+esc(m.model||"")+') in '+(m.processing_ms||0)+' ms'+(m.request_id?' · ref '+esc(m.request_id):'')+'</div><div class="grid stats">'+[["Given",S.conf.length,"ok"],["Unclear",S.unc.length,"wa"],["Missing",S.mis.length,"mi"],["Suggested",S.sug.length,"wa"],["Needs review",S.rev.length,"wa"],["Questions",S.qs.length,"ok"]].map(function(s){return'<div class="card stat"><b class="'+s[2]+'">'+s[1]+'</b><span class="mut">'+s[0]+'</span></div>'}).join("")+'</div>';
+ $("sum").innerHTML='<div class="row" style="justify-content:space-between"><span class="badge b-wa">Draft only. Review before sharing.</span><span class="row"><button class="btn sec sm" onclick="go(\'analyze\')">Edit request<button class="btn sec sm" onclick="resetAll()">New analysis</button></span></div><div class="mut" style="margin-top:8px">Analysed by '+esc(m.provider||"?")+' ('+esc(m.model||"")+') in '+(m.processing_ms||0)+' ms'+(m.request_id?' · ref '+esc(m.request_id):'')+'</div><div class="grid stats">'+[["Given",S.conf.length,"ok"],["Unclear",S.unc.length,"wa"],["Missing",S.mis.length,"mi"],["Suggested",S.sug.length,"wa"],["Needs review",S.rev.length,"wa"],["Questions",S.qs.length,"ok"]].map(function(s){return'<div class="card stat"><b class="'+s[2]+'">'+s[1]+'</b><span class="mut">'+s[0]+'</span></div>'}).join("")+'</div>';
  notes();
  $("t-a").innerHTML='<div class="row" style="justify-content:space-between;margin-top:20px"><span class="mut">Every quote is checked by the server against your original text.</span><button class="btn sec sm" id="vAll" onclick="verifyAll()">Re-verify quotes</button></div>'+reqCard()+'<div class="grid cols" style="margin-top:20px">'+col("conf","ok","Given requirements")+col("unc","wa","Unclear")+col("mis","mi","Missing requirements")+'</div>'+sugCard()+revCard()+'<div class="warn" style="margin-top:20px">Assumption check: missing details stay Missing until the client answers. Items you add yourself are marked as not from the request.</div>';
  $("t-b").innerHTML='<div class="card brief"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Draft project brief</h3><button class="btn sec sm" onclick="cpt(briefTxt,this)">Copy brief</button></div><h4>Overview <span class="badge b-'+(S.ovs=="ai"?"ok":"wa")+'">'+(S.ovs=="ai"?"AI-written summary":"Taken from the request")+'</span></h4><div class="ed" contenteditable="true" data-k="ov">'+esc(S.ov)+'</div>'+sec("Deliverables","bd")+sec("Features","bf")+sec("Constraints","bc")+sec("Dates","bdt")+sec("Responsibilities","br")+sec("Open items","bo")+(S.bs.length?sec("Suggested features (not confirmed)","bs"):"")+'<div class="row" style="margin-top:20px"><button class="btn sm" onclick="go(\'checklist\')">View checklist</button><button class="btn sec sm" onclick="go(\'questions\')">Client questions</button></div></div>';
  var dn=S.cl.filter(function(c){return c.d}).length,n=S.cl.length;
  $("t-c").innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Deliverables checklist</h3><button class="btn sec sm" onclick="cpt(briefTxt,this)">Copy all</button></div><div class="mut" style="margin-top:8px">'+dn+' of '+n+' done</div><div class="bar"><i style="width:'+(n?dn/n*100:0)+'%"></i></div>'+S.cl.map(function(c,i){return'<div class="chk"><input type="checkbox" aria-label="Mark done" '+(c.d?"checked":"")+' onchange="S.cl['+i+'].d=this.checked;render()">'+E("cl",i)+'<span class="badge '+(c.ok?"b-ok":"b-mi")+'">'+(c.ok?"Confirmed":"To clarify")+'</span>'+X("cl",i)+'</div>'}).join("")+AR("cl","Add deliverable")+'</div>';
  $("t-q").innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Client questions</h3><button class="btn sec sm" onclick="cpt(qTxt,this)">Copy as message</button></div><div class="row" style="margin:12px 0">'+["All","High","Medium","Low"].map(function(x){return'<button class="btn sm'+(S.f==x?'':' sec')+'" onclick="S.f=\''+x+'\';render()">'+x+'</button>'}).join("")+'</div>'+S.qs.map(function(q,i){return S.f=="All"||q.p==S.f?'<div class="q"><button class="badge '+pc(q.p)+'" style="border:0;min-width:72px" title="Click to change priority" onclick="cyc('+i+')">'+q.p+'</button><div style="flex:1">'+E("qs",i)+'<span class="ev">'+(q.re?'Re: '+esc(q.re)+' · ':'')+esc(q.r)+'</span></div><label class="mut" style="white-space:nowrap"><input type="checkbox" '+(q.asked?"checked":"")+' onchange="S.qs['+i+'].asked=this.checked"> Asked</label>'+X("qs",i)+'</div>':""}).join("")+AR("qs","Add a question")+'</div>'}
+ function printReport(){
+  window.print();
+}
 function resetAll(){S={};$("inp").value="";$("cons").checked=false;showErr("");cnt();go("analyze")}
 document.addEventListener("focusout",function(e){var d=e.target.dataset||{},v=(e.target.innerText!=null?e.target.innerText:e.target.textContent||"").trim();
  if(d.k=="ov"){S.ov=v;return}if(!d.k||!S[d.k]||!S[d.k][d.i])return;var o=S[d.k][d.i];
