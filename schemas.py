@@ -102,6 +102,13 @@ class NeedsReviewItem(BaseModel):
     claimed_evidence: str
     reason: str
 
+class ConflictItem(BaseModel):
+    id: str
+    requirement_ids: list[str]
+    requirements: list[str]
+    explanation: str
+    question: str
+
 
 class Span(BaseModel):
     start: int
@@ -153,10 +160,12 @@ class AnalysisResult(BaseModel):
     missing: list[MissingItem]
     vague_terms: list[VagueTerm]
     needs_review: list[NeedsReviewItem]
+    conflicts: list[ConflictItem] = []
     suggested_features: list[SuggestedFeature]
     questions: list[Question]
     checklist: list[ChecklistItem]
     brief: BriefDraft
+    
 
 
 class Meta(BaseModel):
