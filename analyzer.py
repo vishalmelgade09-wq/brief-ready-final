@@ -13,7 +13,7 @@ from .errors import AppError
 from .providers import AIProvider
 from .schemas import (
     AnalysisResult, BriefDraft, ChecklistItem, ConfirmedItem, LLMGenerated, LLMOutput, MissingItem,
-    NeedsReviewItem, Question, Span, SuggestedFeature, UnclearItem, VagueTerm,
+    NeedsReviewItem, Question, Span, SuggestedFeature, UnclearItem, VagueTerm,ConflictItem
 )
 from .verifier import find_evidence
 
@@ -177,6 +177,76 @@ def _suggestions(text: str, v: Verified, gen: LLMGenerated | None) -> list[Sugge
             break
     return out
 
+def _detect_conflicts(confirmed: list[ConfirmedItem]) -> list[ConflictItem]:
+    """Detect a small set of explicit contradictions between verified requirements."""
+    conflicts = []
+
+    exact_pages = re.compile(
+        r"\b(?:exactly\s+|(?:must|should)\s+have\s+(?:exactly\s+)?)"
+        r"(\d+)\s+pages?\b",
+        re.I,
+    )
+
+    restricted_access = re.compile(
+        r"\bonly\s+(?:registered|logged[- ]in) users\b|"
+        r"\blogin required\b|"
+        r"\bmust log in\b",
+        re.I,
+    )
+
+    public_access = re.compile(
+        r"\banyone\b.{0,50}\bwithout logging in\b|"
+        r"\bno login required\b|"
+        r"\bpublic access\b",
+        re.I,
+    )
+
+    for i, first in enumerate(confirmed):
+        for second in confirmed[i + 1:]:
+            a = first.statement
+            b = second.statement
+
+            # Contradictory exact page counts
+            page_a = exact_pages.search(a)
+            page_b = exact_pages.search(b)
+
+            if page_a and page_b and page_a.group(1) != page_b.group(1):
+                conflicts.append(ConflictItem(
+                    id=f"CF{len(conflicts) + 1}",
+                    requirement_ids=[first.id, second.id],
+                    requirements=[a, b],
+                    explanation=(
+                        f"One requirement specifies exactly {page_a.group(1)} pages, "
+                        f"while the other specifies exactly {page_b.group(1)} pages."
+                    ),
+                    question=(
+                        f"Should the project have exactly {page_a.group(1)} "
+                        f"or {page_b.group(1)} pages?"
+                    ),
+                ))
+                continue
+
+            # Restricted login access versus public access
+            if (
+                (restricted_access.search(a) and public_access.search(b))
+                or (restricted_access.search(b) and public_access.search(a))
+            ):
+                conflicts.append(ConflictItem(
+                    id=f"CF{len(conflicts) + 1}",
+                    requirement_ids=[first.id, second.id],
+                    requirements=[a, b],
+                    explanation=(
+                        "One requirement restricts access to logged-in users, "
+                        "while the other requires public access without login."
+                    ),
+                    question=(
+                        "Should this area be accessible only to logged-in users, "
+                        "or should anyone be able to access it without logging in?"
+                    ),
+                ))
+
+    return conflicts
+
 
 def compose(text: str, v: Verified, gen: LLMGenerated | None = None) -> AnalysisResult:
     items = {i.id: i for i in [*v.unclear, *v.missing]}
@@ -231,6 +301,7 @@ def compose(text: str, v: Verified, gen: LLMGenerated | None = None) -> Analysis
         return [c.statement for c in v.confirmed if c.category == cat]
 
     sugg = _suggestions(text, v, gen)
+  conflicts = _detect_conflicts(v.confirmed)
     brief = BriefDraft(
         overview=overview, overview_source=source, deliverables=by("deliverable"), features=by("feature"),
         constraints=by("constraint") + by("other"), dates=by("date"), responsibilities=by("responsibility"),
@@ -238,7 +309,7 @@ def compose(text: str, v: Verified, gen: LLMGenerated | None = None) -> Analysis
         suggested_features=[f"{s.title}: {s.reason}" for s in sugg],
     )
     return AnalysisResult(confirmed=v.confirmed, unclear=v.unclear, missing=v.missing, vague_terms=vague,
-                          needs_review=v.review, suggested_features=sugg, questions=questions, checklist=checklist, brief=brief)
+                          needs_review=v.review,conflicts=conflicts,suggested_features=sugg, questions=questions, checklist=checklist, brief=brief)
 
 
 def build_result(text: str, llm: LLMOutput, gen: LLMGenerated | None = None) -> AnalysisResult:
