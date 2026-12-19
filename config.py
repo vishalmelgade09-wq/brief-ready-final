@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     ai_provider: str = "auto"  # "auto" (gemini if a key is set, else mock), "gemini" or "mock"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
-    gemini_model_fallbacks: str = "gemini-2.5-flash,gemini-3.6-flash,gemini-3.5-flash"
+    gemini_model_fallbacks: str = "gemini-2.5-flash-lite"
     frontend_dir: str = ""  # default: ../frontend next to backend/
     ai_timeout_seconds: float = 30.0
     min_input_chars: int = 10
