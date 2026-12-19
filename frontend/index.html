@@ -195,7 +195,7 @@ function fromApi(j,t){var d=j.data,b=d.brief,qn={},L=function(a){return a.map(fu
  conf:d.confirmed.map(function(c){return{id:c.id,st:c.statement,ev:c.evidence,vf:1,s:c.evidence_start,e:c.evidence_end}}),
  unc:d.unclear.map(function(u){return{id:u.id,st:"“"+u.term+"”: "+u.why,ev:u.evidence,vf:1,s:u.evidence_start,e:u.evidence_end}}),
  mis:d.missing.map(function(m){return{id:m.id,st:m.label,ev:m.reason}}),
- rev:d.needs_review,vague:d.vague_terms,sug:d.suggested_features.map(function(x){return{id:x.id,title:x.title,reason:x.reason,added:0}}),
+rev:d.needs_review,conflicts:d.conflicts||[],vague:d.vague_terms,sug:d.suggested_features.map(function(x){return{id:x.id,title:x.title,reason:x.reason,added:0}}),
  cl:d.checklist.map(function(c){return{t:c.title,ok:c.status=="confirmed",d:0}}),
  qs:d.questions.map(function(q){return{t:q.text,p:q.priority.charAt(0).toUpperCase()+q.priority.slice(1),r:q.reason,asked:0,re:qn[q.id]||""}}),
  bd:L(b.deliverables),bf:L(b.features),bc:L(b.constraints),bdt:L(b.dates),br:L(b.responsibilities),bo:L(b.open_items),bs:L(b.suggested_features)}}
